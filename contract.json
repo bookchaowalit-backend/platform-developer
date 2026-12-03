@@ -3,34 +3,33 @@
   "schema_version": "book-platform.contract.v1",
   "platform_id": "developer",
   "repository": "platform-developer",
-  "status": "scaffolded",
+  "status": "pilot",
   "api_version": "v1",
-  "data_owner": "none",
+  "data_owner": "platform-developer",
   "capabilities": [
-    "repo-template",
-    "ci-cd",
-    "config",
-    "feature-flags",
-    "release-convention"
+    "feature-flags"
   ],
   "depends_on": [
-    "security",
-    "observability"
+    "identity"
   ],
   "current_implementation": {
-    "repository": "solo-empire",
-    "source_path": ".github",
+    "repository": "platform-developer",
+    "source_path": "src/platform_developer/__main__.py",
     "source_paths": [
-      ".github",
-      "infra/tasks"
+      "src/platform_developer/__main__.py",
+      "src/platform_developer/app.py",
+      "src/platform_developer/store.py",
+      "src/platform_developer/migrations.py",
+      "src/platform_developer/gateway.py",
+      "Dockerfile"
     ],
-    "source_status": "current-implementation-in-solo-empire"
+    "source_status": "implemented-in-this-repository"
   },
   "migration": {
-    "compatibility_adapter": "required",
-    "shadow_parity": "pending",
-    "cutover": "pending",
-    "rollback": "required"
+    "compatibility_adapter": "A reactivated service uses the same v1 flag API and workspace-scoped Identity tokens.",
+    "shadow_parity": "Verify readiness, tenant isolation and flag evaluation in a disposable database before restoring a consumer route.",
+    "cutover": "Railway deployment and the Gateway route were archived on 2026-11-18. Reactivation requires a separate owner decision.",
+    "rollback": "Remove the restored route if activation fails and preserve the database and applied migrations."
   },
   "migration_gates": [
     "reproducible build",
@@ -40,44 +39,85 @@
   "surface_doc": "docs/CONTRACT-SURFACE.md",
   "interfaces": [
     {
-      "id": "developer.workflow.ci",
-      "kind": "workflow",
+      "id": "developer.http.health",
+      "kind": "http",
       "direction": "provides",
-      "name": "GitHub Actions CI (push, pull_request)",
-      "status": "current-in-solo-empire",
-      "source": ".github/workflows/ci.yml"
-    },
-    {
-      "id": "developer.workflow.platform-validate",
-      "kind": "workflow",
-      "direction": "provides",
-      "name": "Platform Validate workflow for infra/platform assets (no deploy)",
-      "status": "current-in-solo-empire",
-      "source": ".github/workflows/platform-validate.yml"
-    },
-    {
-      "id": "developer.config.dependabot",
-      "kind": "config",
-      "direction": "provides",
-      "name": "Dependabot update policy",
-      "status": "current-in-solo-empire",
-      "source": ".github/dependabot.yml"
-    },
-    {
-      "id": "developer.config.agent-roles",
-      "kind": "config",
-      "direction": "provides",
-      "name": "Sub-agent role registry shared by Copilot, Claude Code and Codex",
-      "status": "current-in-solo-empire",
-      "source": ".github/agents/roles.yaml"
-    },
-    {
-      "id": "developer.workflow.platform-check",
-      "kind": "workflow",
-      "direction": "provides",
-      "name": "Reusable offline contract check (scripts/check.sh + .github/workflows/check.yml in each platform)",
+      "name": "GET /healthz",
       "status": "implemented",
-      "source": "none"
+      "source": "src/platform_developer/app.py",
+      "auth": "public"
+    },
+    {
+      "id": "developer.http.ready",
+      "kind": "http",
+      "direction": "provides",
+      "name": "GET /readyz",
+      "status": "implemented",
+      "source": "src/platform_developer/app.py",
+      "auth": "public"
+    },
+    {
+      "id": "developer.http.metrics",
+      "kind": "http",
+      "direction": "provides",
+      "name": "GET /metrics",
+      "status": "implemented",
+      "source": "src/platform_developer/app.py",
+      "auth": "metrics:read"
+    },
+    {
+      "id": "developer.http.openapi",
+      "kind": "http",
+      "direction": "provides",
+      "name": "GET|HEAD /openapi.json",
+      "status": "implemented",
+      "source": "src/platform_developer/app.py",
+      "auth": "public"
+    },
+    {
+      "id": "developer.http.flags-list",
+      "kind": "http",
+      "direction": "provides",
+      "name": "GET /v1/flags",
+      "status": "implemented",
+      "source": "src/platform_developer/app.py",
+      "auth": "flags:read"
+    },
+    {
+      "id": "developer.http.flags-get",
+      "kind": "http",
+      "direction": "provides",
+      "name": "GET /v1/flags/{name}",
+      "status": "implemented",
+      "source": "src/platform_developer/app.py",
+      "auth": "flags:read"
+    },
+    {
+      "id": "developer.http.flags-upsert",
+      "kind": "http",
+      "direction": "provides",
+      "name": "PUT /v1/flags/{name}",
+      "status": "implemented",
+      "source": "src/platform_developer/app.py",
+      "auth": "flags:write"
+    },
+    {
+      "id": "developer.http.flags-delete",
+      "kind": "http",
+      "direction": "provides",
+      "name": "DELETE /v1/flags/{name}",
+      "status": "implemented",
+      "source": "src/platform_developer/app.py",
+      "auth": "flags:write"
+    },
+    {
+      "id": "developer.http.flags-evaluate",
+      "kind": "http",
+      "direction": "provides",
+      "name": "POST /v1/flags/{name}/evaluate",
+      "status": "implemented",
+      "source": "src/platform_developer/app.py",
+      "auth": "flags:read"
     }
   ]
 }

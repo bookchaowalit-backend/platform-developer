@@ -1,41 +1,35 @@
-# Developer runtime pilot
+# Developer runtime
 
-Status: implemented, verified locally and in CI on Python 3.12/PostgreSQL 16;
-deployment artifacts staged only (see the staging plan at the end).
-Correlation: `SHARED-INFRA-2026-10-15`. No production activation or provider
-acceptance is claimed. The legacy contract's scaffolded migration marker stays
-unchanged because its guard requires activation evidence.
+The service's Railway deployment and Gateway route were archived on
+2026-11-18. The `pilot`
+contract records the implementation and local verification. The reactivation
+checklist applies if the owner restores the deployment.
 
 ## Installation and lifecycle
 
-Python >=3.12, PostgreSQL >=16. Nothing is published to PyPI. Local editing
-uses `pip install -e . --no-deps` after installing the reviewed core and runtime
-dependencies. `.railway/railway.ts` is a reference release asset; no Railway deployment
-has been executed here.
+Python >=3.12, PostgreSQL >=16. Local development uses
+`uv sync --frozen --all-extras`. The Railway service definition records the
+Dockerfile and readiness endpoint.
 
 ### Container image
 
-`docker build .` works from a clean checkout; no pre-staged `wheelhouse/` is
-needed. The `Dockerfile` is two stages:
+`docker build .` builds both stages from a clean checkout.
 
-1. `build` (`python:3.12-slim` plus `git`): `pip wheel` builds this service's wheel
-   and `platform-backend-core` from the same reviewed commit CI installs
-   (`21d5f44d26220080cbed43b9807979dc84a8533a`), with all transitive dependencies.
-2. `runtime` (`python:3.12-slim`, no git, no build tools): installs only those
-   wheels with `--no-index`, runs as UID/GID `65532`, `PORT=8080`, and keeps
-   `CMD ["python", "-m", "platform_developer", "serve"]`. Run `migrate` as a
-   separate one-off with the DDL-role `DATABASE_URL` (same image, command override).
+1. The build stage uses digest-pinned uv and
+   `uv sync --locked --no-dev --no-editable` with the same `uv.lock` CI tests.
+   The build rejects a stale lock and installs into `/opt/venv`.
+2. The runtime stage copies that environment and runs as UID/GID `65532`
+   with `python -m platform_developer serve` on port 8080 by default. Run
+   `migrate` as a separate one-off with the DDL-role `DATABASE_URL`.
 
 `.dockerignore` keeps `.git`, `.venv`, build output and `.env*` out of the build
 context. CI job `image` in `shared-runtime.yml` runs `docker build` on every push
 and pull request, then checks that the image imports the service and runs as a
 non-root user. It never pushes or deploys. `tests/test_build_hygiene.py` (part of
 `scripts/check.sh`) fails if the Dockerfile copies a git-ignored path, stops being
-multi-stage, pins a core commit other than the workflow's, runs the final stage as
-root or changes the CMD, if CI stops building the image, or if any workflow `uses:`
-is not pinned to a 40-hex commit SHA (tags go in a trailing comment). Upgrading
-the core means changing the commit in the workflow, the Dockerfile and
-`[tool.uv.sources]` together; the tests fail on any mismatch.
+multi-stage, bypasses the Python lock, runs the final stage as root or changes
+the CMD. Upgrading the core means changing `[tool.uv.sources]` and regenerating
+`uv.lock`. Base image and Debian security updates follow the image build.
 
 - `python -m platform_developer migrate`: explicit migration with DDL-role `DATABASE_URL`.
 - `python -m platform_developer serve`: separate nonowner, NOSUPERUSER NOBYPASSRLS
@@ -76,11 +70,9 @@ providers. The 2026-10-15 record below used Python 3.14/PostgreSQL 18; the
 warning remains. Production load, backup restore, credential rotation, ingress
 policy and full provider acceptance belong to integration/release gates.
 
-Rollback stops this optional runtime and restores consumers to the previous
-adapter. Do not downgrade applied SQL or overwrite a live database. Restore
-only to a new isolated database and verify synthetic workspace reads before
-cutover. Coordinate retention and backup encryption with the owning operator;
-no scheduled deletion or backup credential access is implemented here.
+If reactivation fails, remove the restored route and return consumers to their
+previous configuration. Preserve applied migrations and restore backups into
+a new isolated database. Verify synthetic workspace reads before cutover.
 
 ## Flag API
 
@@ -230,11 +222,10 @@ skips, one upstream warning; `bash scripts/check.sh` 64 unit tests OK; `ruff che
 (0.17.3) clean. The image build is verified only by the CI `image` job (no local
 Docker). Nothing was pushed to a registry or deployed.
 
-## Staging plan (not executed) — first possible date 2026-11-01
+## Reactivation checklist
 
-Blocked until then: the Neon `empire-platform` free compute quota is exhausted
-until 2026-11-01 and Railway deploys stop at an approval step. Each step needs
-the owner's go; nothing has been deployed.
+Use these checks if the owner approves restoring the archived deployment.
+Verify readiness and the workspace contract before restoring the Gateway route.
 
 1. Database: a dedicated database for this service (no shared tables), a DDL role
    for `migrate` and a separate NOSUPERUSER NOBYPASSRLS runtime role with schema

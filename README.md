@@ -4,25 +4,24 @@
 
 ## Scope
 
-This repository owns the `developer` capability: repository templates, CI/CD, config, feature flags.
-The current source implementation is recorded as `.github` in the
-parent registry. This checkout includes an optional, locally implemented runtime pilot. Its legacy
-contract remains scaffolded pending activation evidence; no production activation
-is claimed.
+This repository owns the workspace feature-flag API and its PostgreSQL schema.
+The Railway deployment and Gateway route were archived on 2026-11-18. The
+retained service builds and runs in local and CI fixtures. Shared CI workflows
+and scaffold tooling have their own repositories.
+[Reusable CI](https://github.com/bookchaowalit/platform-ci-workflows) · [Ops CLI](https://github.com/bookchaowalit/platform-ops-cli)
 
 ## Boundary
 
 - Owner: `bookchaowalit-backend`
 - Repository: `platform-developer`
-- Target remote: `https://github.com/bookchaowalit-backend/platform-developer.git` (published; runtime not activated)
+- Target remote: `https://github.com/bookchaowalit-backend/platform-developer.git`
 - Contract: `book-platform.contract.v1`
-- Status: `scaffolded`
-- Data owner: the platform boundary identified in `contract.json`
+- Status: `pilot` for the retained runtime
+- Data owner: `platform-developer`
 
-The platform communicates through versioned API or event contracts. Consumers
-must not import another platform's database, migration, or private runtime
-module. `solo-empire` remains the control plane and compatibility adapter until
-parity and rollback evidence permit a cutover.
+The versioned HTTP API uses workspace-scoped JWTs from Identity. The published
+repository boundary stays active and the online systems registry records the
+archived deployment.
 
 ## Local verification
 
@@ -43,31 +42,26 @@ runs the same command on every push and pull request
 matches the sha256 pinned in `schema/book-platform.contract.v1.schema.json.sha256`
 (the canonical copy lives in `bookchaowalit-backend-core/contracts/`; change it
 there first, then copy the schema and its pin here). Pass
-`--canonical ../platform-backend-core` to also compare with a local
-checkout. `python3 scripts/check_registry_alignment.py --solo-empire ../solo-empire`
-compares this contract with the parent platform registry (local only; read-only).
+`--canonical ../platform-backend-core` to also compare with a local checkout.
 
-The check validates repository shape and contract metadata only. It does not
-claim deployment, provider connectivity, data migration, or production
-readiness.
+Run `uv sync --frozen --all-extras` and the PostgreSQL-backed runtime suite
+for API verification. The Docker build installs from the same `uv.lock`.
 
 ## Contract surface
 
-Dependencies: `security`, `observability`. The interfaces this boundary owns or consumes, with
+The service depends on Identity. Its interfaces, with
 their auth, idempotency and error behaviour, are listed in
 [`docs/CONTRACT-SURFACE.md`](docs/CONTRACT-SURFACE.md). Planned work is tracked
 in [`docs/UPGRADE-PLAN.md`](docs/UPGRADE-PLAN.md).
 
 ## Migration gate
 
-Before activating a remote or changing a consumer, add sanitized fixtures for
-success, duplicate delivery, timeout and provider failure; prove tenant/privacy
-isolation; compare the old and new contract; and rehearse rollback on a
-disposable state store. Record the evidence in the parent platform registry.
+Before reactivation, validate the image, runtime grants, tenant isolation and
+rollback using disposable state. Apply changes to the ownership contract,
+platform registry and Ops CLI bootstrap together.
 
-## Runtime pilot — implemented locally, staged only
+## Retained runtime
 
-Correlation: `SHARED-INFRA-2026-10-15`. The new Python 3.12+ / PostgreSQL 16+
-runtime owns workspace data through forced RLS and verified UUID workspace JWTs.
-See [API and operating guide](docs/runtime.md). Original contracts, schema pins
-and offline checks are retained. This code is built and tested in CI but not deployed.
+The Python 3.12+ and PostgreSQL 16+ runtime uses forced RLS and verified UUID
+workspace JWTs. The operating guide records reactivation and rollback.
+[API and operating guide](docs/runtime.md)

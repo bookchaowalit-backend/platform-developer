@@ -1,51 +1,25 @@
-# Contract surface: book-developer-platform
+# Workspace feature-flag API
 
-This page documents the API, event, CLI, storage and configuration surface that
-`book-developer-platform` owns or consumes. The machine-readable list is `interfaces` in
-[`contract.json`](../contract.json); `scripts/check.py` fails when an interface
-listed there is missing from this page.
+The retained `platform-developer` implementation owns versioned workspace
+flags and their PostgreSQL rows. It uses Identity as its JWT issuer. The
+Railway deployment and Gateway route were archived on 2026-11-18.
+[Machine-readable contract](../contract.json) · [Application source](../src/platform_developer/app.py)
 
-- Platform: `developer` (contract `book-platform.contract.v1`, API `v1`)
-- Status: `scaffolded`; source status: `current-implementation-in-solo-empire`
-- Current implementation: `solo-empire` at `.github`, `infra/tasks`
-- Depends on: `security`, `observability`
+## Implemented interfaces
 
-Interfaces marked `current-in-solo-empire` are served by the `solo-empire`
-control plane today. This repository does not serve them yet; they are the
-compatibility surface a migration must preserve. The `source` column is a path
-in the implementing repository.
+| ID | Interface | Auth |
+| --- | --- | --- |
+| `developer.http.health` | `GET /healthz` | Public |
+| `developer.http.ready` | `GET /readyz` | Public |
+| `developer.http.metrics` | `GET /metrics` | `metrics:read` |
+| `developer.http.openapi` | `GET\|HEAD /openapi.json` | Public |
+| `developer.http.flags-list` | `GET /v1/flags` | `flags:read` |
+| `developer.http.flags-get` | `GET /v1/flags/{name}` | `flags:read` |
+| `developer.http.flags-upsert` | `PUT /v1/flags/{name}` | `flags:write` |
+| `developer.http.flags-delete` | `DELETE /v1/flags/{name}` with the current version query parameter | `flags:write` |
+| `developer.http.flags-evaluate` | `POST /v1/flags/{name}/evaluate` | `flags:read` |
 
-## Interfaces
-
-| ID | Kind | Direction | Interface | Contract | Auth | Source | Status |
-|---|---|---|---|---|---|---|---|
-| `developer.workflow.ci` | workflow | provides | GitHub Actions CI (push, pull_request) | - | - | `.github/workflows/ci.yml` | current-in-solo-empire |
-| `developer.workflow.platform-validate` | workflow | provides | Platform Validate workflow for infra/platform assets (no deploy) | - | - | `.github/workflows/platform-validate.yml` | current-in-solo-empire |
-| `developer.config.dependabot` | config | provides | Dependabot update policy | - | - | `.github/dependabot.yml` | current-in-solo-empire |
-| `developer.config.agent-roles` | config | provides | Sub-agent role registry shared by Copilot, Claude Code and Codex | - | - | `.github/agents/roles.yaml` | current-in-solo-empire |
-| `developer.workflow.platform-check` | workflow | provides | Reusable offline contract check (scripts/check.sh + .github/workflows/check.yml in each platform) | - | - | `none` | implemented |
-
-## Behaviour notes
-
-Derived from the current source; re-check the source before changing a
-consumer.
-
-- The Developer platform publishes conventions, not runtime APIs. It is not a
-  runtime dependency of business requests.
-- Each Book Platform repository carries the same offline contract gate:
-  `schema/book-platform.contract.v1.schema.json`, `scripts/check.py`,
-  `scripts/check.sh`, `tests/test_contract_check.py` and
-  `.github/workflows/check.yml`. The canonical schema lives in
-  `bookchaowalit-backend-core/contracts/`.
-
-## Migration gates
-
-- reproducible build
-- secret scan
-- rollback documentation
-
-## Out of scope
-
-No production provider integration, credential, database writer or customer
-payload lives in this repository. Record parity, privacy and rollback evidence
-in the parent platform registry before any cutover.
+Readiness checks the applied migration, forced RLS and the runtime role's
+effective database privileges. Flag mutations use optimistic versions.
+Evaluation is deterministic across replicas for the same workspace, flag and
+subject. [Runtime and reactivation guide](runtime.md)
