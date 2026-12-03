@@ -8,7 +8,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
-CORE_PIN = re.compile(r"platform-backend-core\.git@([0-9a-f]{40})")
 # pyproject [tool.uv.sources] pins the core by `rev`; uv.lock records that rev and the resolved commit.
 SOURCE_REV = re.compile(r'platform-backend-core = \{ git = "[^"]+platform-backend-core\.git", rev = "([0-9a-f]{40})" \}')
 LOCKED = re.compile(r"platform-backend-core\.git\?rev=([0-9a-f]{40})#([0-9a-f]{40})")
@@ -79,8 +78,19 @@ class DockerfileTests(unittest.TestCase):
     def test_is_multi_stage(self) -> None:
         self.assertGreaterEqual(sum(1 for keyword, _ in self.rows if keyword == "FROM"), 2)
 
-    def test_core_comes_from_the_ci_pinned_commit(self) -> None:
-        self.assertEqual(set(CORE_PIN.findall(self.text)), {locked_core_commit()})
+    def test_lock_resolves_the_reviewed_core_commit(self) -> None:
+        self.assertRegex(locked_core_commit(), r"^[0-9a-f]{40}$")
+
+    def test_image_installs_dependencies_from_the_ci_lock(self) -> None:
+        self.assertIn(("COPY", "pyproject.toml uv.lock ./"), self.rows)
+        self.assertIn(("RUN", "uv sync --locked --no-dev --no-editable"), self.rows)
+        self.assertIn(("COPY", "--from=build /opt/venv /opt/venv"), self.rows)
+        self.assertRegex(self.text, r"ghcr\.io/astral-sh/uv:[^@\s]+@sha256:[0-9a-f]{64}\b")
+        self.assertNotRegex(self.text, r"\bpip\s+(?:wheel|install)\b|platform-backend-core\.git@")
+
+    def test_ci_rejects_a_stale_lock(self) -> None:
+        workflow = (WORKFLOWS / "check.yml").read_text(encoding="utf-8")
+        self.assertIn("uv lock --check", workflow)
 
     def test_runtime_stage_is_non_root_and_serves(self) -> None:
         last_from = max(i for i, (keyword, _) in enumerate(self.rows) if keyword == "FROM")

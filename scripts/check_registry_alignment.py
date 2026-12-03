@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Compare contract.json with the solo-empire platform registry (local, read-only).
+"""Compare an archived Developer contract with the retired solo-empire registry.
 
 Usage: ``python3 scripts/check_registry_alignment.py --solo-empire PATH``
+
+Use the corresponding historical contract checkout with ``--root``.
 
 Reads ``repository-catalog/registries/platforms.yaml`` from a local solo-empire
 checkout and fails when ``repository``, ``data_owner``, ``capabilities``,
