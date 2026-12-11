@@ -40,6 +40,7 @@ jobs:
       # Ratchet: measured 90.71% on 2026-11-03 (ADR-0004: threshold = measured, rounded down).
       coverage-threshold: "90"
       test-command: |
+        uv lock --check
         PLATFORM_TEST_DSN="$DATABASE_URL" python -m pytest -q --cov --cov-report=
         uv build --wheel --out-dir dist .
 

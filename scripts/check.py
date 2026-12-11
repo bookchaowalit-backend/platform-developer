@@ -19,9 +19,16 @@ from typing import Any
 # --- Repository-specific settings -------------------------------------------
 # Everything below this block is shared verbatim across Book Platform
 # repositories; keep local differences inside this block.
-ALLOWED_STATUS = frozenset({"scaffolded"})
-IMPLEMENTATION_REPOSITORIES = frozenset({"solo-empire"})
-EXTRA_REQUIRED_FILES: tuple[str, ...] = ()
+ALLOWED_STATUS = frozenset({"pilot"})
+IMPLEMENTATION_REPOSITORIES: frozenset[str] = frozenset()
+EXTRA_REQUIRED_FILES: tuple[str, ...] = (
+    "src/platform_developer/__main__.py",
+    "src/platform_developer/app.py",
+    "src/platform_developer/store.py",
+    "src/platform_developer/migrations.py",
+    "src/platform_developer/gateway.py",
+    "Dockerfile",
+)
 EXTRA_README_HEADINGS: tuple[str, ...] = ()
 # ---------------------------------------------------------------------------
 

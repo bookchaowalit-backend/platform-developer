@@ -38,7 +38,7 @@
   "platform_developer": {
     "base": "origin/main 44a9a3c",
     "default_gate": ["scripts/check.py", "scripts/check_schema_pin.py"],
-    "allowed_lines": ["tests/test_contract_check.py:103", "tests/test_contract_check.py:104"],
+    "allowed_lines": ["tests/test_contract_check.py:111", "tests/test_contract_check.py:112"],
     "pending_marker": "pending ",
     "files": [
       {"path": ".github/workflows/check.yml", "role": "ci-template", "in_ci": true, "external_input": "none"},
