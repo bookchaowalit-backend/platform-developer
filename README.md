@@ -61,6 +61,12 @@ Before reactivation, validate the image, runtime grants, tenant isolation and
 rollback using disposable state. Apply changes to the ownership contract,
 platform registry and Ops CLI bootstrap together.
 
+Every platform repository must copy
+[`templates/ROLLBACK.md`](templates/ROLLBACK.md) to its own `docs/ROLLBACK.md`
+and fill in the trigger, owner, steps, data impact and verification before it
+enters migration stage 3. The template is not evidence that a rollback was
+tested; record each drill in the copy.
+
 ## Retained runtime
 
 The Python 3.12+ and PostgreSQL 16+ runtime uses forced RLS and verified UUID
