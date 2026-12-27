@@ -29,7 +29,12 @@ Start the rollback when any of these is true. Use measurable limits.
 
 ## Steps
 
-Give the exact command or console action for each step.
+Outcome: `<restore route | remove route>`. Choose "remove route" when there is
+no earlier version or adapter to return to, such as a failed reactivation.
+
+Give the exact command or console action for each step. For "remove route",
+step 2 is required, step 3 stops the service, and steps 5 to 7 are replaced by
+the "Route removed" checks. Preserve the database and applied migrations.
 
 1. Stop further releases and announce the rollback: `<action>`
 2. Disable the affected route or stop writes, if needed to protect data:
@@ -54,7 +59,9 @@ Expected duration: `<minutes, and whether measured in a drill or estimated>`
 
 ## Verification
 
-The rollback is complete only when every check passes.
+The rollback is complete only when every check for the chosen outcome passes:
+the "Before" and "After consumers return" rows for "restore route", or the
+"Route removed" rows for "remove route".
 
 | When | Check | Command | Expected result |
 | --- | --- | --- | --- |
@@ -63,6 +70,9 @@ The rollback is complete only when every check passes.
 | Before consumers return | Data matches the impact stated above | `<command>` | `<result>` |
 | After consumers return | Consumers use the restored route | `<command>` | `<result>` |
 | After consumers return | Trigger signals are back within limits | `<command>` | `<result>` |
+| Route removed | Route stays disabled and no consumer reaches the service | `<command>` | `<result>` |
+| Route removed | Database and applied migrations are preserved | `<command>` | `<result>` |
+| Route removed | Data matches the impact stated above | `<command>` | `<result>` |
 
 Drill and rollback record (`not run` until there is evidence):
 
