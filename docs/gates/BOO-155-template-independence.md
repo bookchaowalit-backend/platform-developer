@@ -47,6 +47,7 @@ lines or rule labels drift from the code.
 | File | Role | In CI | External input |
 |---|---|---|---|
 | `.github/workflows/check.yml` | CI template | yes | none (`actions/checkout` of this repo only, check.yml:26-37) |
+| `.github/workflows/ci.yml` | CI template | yes | none (SHA-pinned `actions/checkout` of this repo only, then `scripts/check.sh`) |
 | `.github/workflows/shared-runtime.yml` | CI template | yes | none from product repos (SHA-pinned `actions/checkout` of this repo; `pip install` of `platform-backend-core` at the pinned commit; `docker build .` of this repo with the same core commit, no push; landed with PR #1) |
 | `scripts/check.sh` | CI entrypoint | yes | none (cds to its own root, check.sh:3-4) |
 | `scripts/check.py` | boundary check | yes | none (`ROOT` from `__file__`, check.py:28) |
@@ -56,7 +57,7 @@ lines or rule labels drift from the code.
 | `tests/test_build_hygiene.py` | test | yes | none (reads `Dockerfile`, `.gitignore` and `.github/workflows/` in this repository only) |
 | `tests/test_contract_check.py`, `tests/test_drift_checks.py`, `tests/test_independence.py` | tests | yes | temp copies only |
 
-Result: all 11 files pass; the default gate opens nothing outside the repository.
+Result: all 12 files pass; the default gate opens nothing outside the repository.
 
 ## Inventory: solo-empire (read-only, `63efeeb`)
 
