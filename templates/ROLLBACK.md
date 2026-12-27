@@ -32,10 +32,14 @@ Start the rollback when any of these is true. Use measurable limits.
 Give the exact command or console action for each step.
 
 1. Stop further releases and announce the rollback: `<action>`
-2. Return consumers to the previous route or adapter: `<command>`
-3. Restore the last known good version, or stop the service: `<command>`
+2. Disable the affected route or stop writes, if needed to protect data:
+   `<command or "not needed">`
+3. Restore the last known good version or previous adapter: `<command>`
 4. Apply the data decision recorded below: `<command or "none">`
-5. Run every check under Verification and record the results.
+5. Run the "Before consumers return" checks under Verification. Do not continue
+   until every one passes.
+6. Return consumers to the restored route or adapter: `<command>`
+7. Run the "After consumers return" checks and record all results.
 
 Expected duration: `<minutes, and whether measured in a drill or estimated>`
 
@@ -52,12 +56,13 @@ Expected duration: `<minutes, and whether measured in a drill or estimated>`
 
 The rollback is complete only when every check passes.
 
-| Check | Command | Expected result |
-| --- | --- | --- |
-| Service or previous adapter is healthy | `<command>` | `<result>` |
-| Consumers use the previous route | `<command>` | `<result>` |
-| Workspace isolation holds | `<command>` | `<result>` |
-| Data matches the impact stated above | `<command>` | `<result>` |
+| When | Check | Command | Expected result |
+| --- | --- | --- | --- |
+| Before consumers return | Restored service or adapter is healthy | `<command>` | `<result>` |
+| Before consumers return | Workspace isolation holds | `<command>` | `<result>` |
+| Before consumers return | Data matches the impact stated above | `<command>` | `<result>` |
+| After consumers return | Consumers use the restored route | `<command>` | `<result>` |
+| After consumers return | Trigger signals are back within limits | `<command>` | `<result>` |
 
 Drill and rollback record (`not run` until there is evidence):
 
