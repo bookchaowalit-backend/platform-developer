@@ -42,6 +42,7 @@
     "pending_marker": "pending ",
     "files": [
       {"path": ".github/workflows/check.yml", "role": "ci-template", "in_ci": true, "external_input": "none"},
+      {"path": ".github/workflows/ci.yml", "role": "ci-template", "in_ci": true, "external_input": "none"},
       {"path": ".github/workflows/shared-runtime.yml", "role": "ci-template", "in_ci": true, "external_input": "none"},
       {"path": "scripts/check.py", "role": "boundary-check", "in_ci": true, "external_input": "none"},
       {"path": "scripts/check.sh", "role": "ci-entrypoint", "in_ci": true, "external_input": "none"},
