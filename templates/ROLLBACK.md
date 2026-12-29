@@ -41,13 +41,16 @@ the "Route removed" checks. Preserve the database and applied migrations.
    steps below: `<command>`. Stopping writes alone is not enough. "Not needed"
    is allowed only for "restore route" when the good version starts beside the
    live one and gets no traffic before step 6: `<why no traffic reaches it>`.
-   Never leave the route on when the trigger is wrong or cross-workspace data
+   Never leave the route on when the trigger is wrong or cross-workspace data,
+   or when step 4 restores data: writes accepted meanwhile would be lost
 3. Restore the last known good version or previous adapter: `<command>`
 4. Apply the data decision recorded below: `<command or "none">`
-5. Run the "Before consumers return" checks under Verification. Do not continue
-   until every one passes.
+5. Run the "Before consumers return" checks under Verification, including the
+   check that the original trigger is gone. Do not continue until every one
+   passes.
 6. Return consumers to the restored route or adapter: `<command>`
-7. Run the "After consumers return" checks and record all results.
+7. Run the "After consumers return" checks and record all results. If one
+   fails, disable the route again (step 2) and tell the owner.
 
 Expected duration: `<minutes, and whether measured in a drill or estimated>`
 
@@ -71,9 +74,10 @@ the "Before" and "After consumers return" rows for "restore route", or the
 | Before consumers return | Restored service or adapter is healthy | `<command>` | `<result>` |
 | Before consumers return | Workspace isolation holds | `<command>` | `<result>` |
 | Before consumers return | Data matches the impact stated above | `<command>` | `<result>` |
+| Before consumers return | The original trigger does not happen on the restored version | `<command>` | `<result>` |
 | After consumers return | Consumers use the restored route | `<command>` | `<result>` |
 | After consumers return | Trigger signals are back within limits | `<command>` | `<result>` |
-| Route removed | Route stays disabled and no consumer reaches the service | `<command>` | `<result>` |
+| Route removed | Route is no longer registered and no consumer reaches the service | `<command>` | `<result>` |
 | Route removed | Database and applied migrations are preserved | `<command>` | `<result>` |
 | Route removed | Data matches the impact stated above | `<command>` | `<result>` |
 
