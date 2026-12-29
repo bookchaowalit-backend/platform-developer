@@ -65,7 +65,7 @@ Every platform repository must copy
 [`templates/ROLLBACK.md`](templates/ROLLBACK.md) to its own `docs/ROLLBACK.md`
 and fill in the trigger, owner, steps, data impact and verification before it
 enters migration stage 3. The template is not evidence that a rollback was
-tested; record each drill in the copy.
+tested; the copy has a table where a drill can be recorded.
 
 ## Retained runtime
 

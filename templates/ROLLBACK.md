@@ -37,8 +37,10 @@ step 2 is required, step 3 stops the service, and steps 5 to 7 are replaced by
 the "Route removed" checks. Preserve the database and applied migrations.
 
 1. Stop further releases and announce the rollback: `<action>`
-2. Disable the affected route or stop writes, if needed to protect data:
-   `<command or "not needed">`
+2. Disable the affected route, so no consumer reaches the service during the
+   steps below: `<command>`. Stopping writes alone is not enough. "Not needed"
+   is allowed only for "restore route" when the good version starts beside the
+   live one and gets no traffic before step 6: `<why no traffic reaches it>`
 3. Restore the last known good version or previous adapter: `<command>`
 4. Apply the data decision recorded below: `<command or "none">`
 5. Run the "Before consumers return" checks under Verification. Do not continue
