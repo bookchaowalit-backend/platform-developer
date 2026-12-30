@@ -32,9 +32,12 @@ Start the rollback when any of these is true. Use measurable limits.
 Outcome: `<restore route | remove route>`. Choose "remove route" when there is
 no earlier version or adapter to return to, such as a failed reactivation.
 
-Before step 1, read "Data impact". Stop and ask the data owner when the previous
-version does not run on the applied migrations, or the point of no return has
-passed: a rollback is then unsafe.
+When the trigger is wrong or cross-workspace data, disable the route (step 2)
+first of all, before anything else is decided.
+
+Before step 3 of "restore route", read "Data impact". Stop there, with the route off, and ask the
+data owner when the previous version does not run on the applied migrations, or
+the point of no return has passed: going back is then unsafe.
 
 Give the exact command or console action for each step. For "remove route",
 step 2 is required and also unregisters the route and puts affected consumers
@@ -53,19 +56,22 @@ is not needed: step 7 uses it when a check fails.
    is allowed only for "restore route" when the good version starts beside the
    live one and gets no traffic before step 6: `<why no traffic reaches it>`.
    Never leave the route on when the trigger is wrong or cross-workspace data,
-   or when step 4 restores data: writes accepted meanwhile would be lost.
-   When step 4 restores or replays data, also stop every other writer (jobs,
-   queues, schedulers) and wait for requests already running to finish:
+   or when step 4 restores or replays data: writes accepted meanwhile would be
+   lost. In that case also stop every other writer (jobs, queues, schedulers)
+   and wait for requests already running to finish; for wrong or
+   cross-workspace data, end those requests at once instead:
    `<command, and how you see that nothing writes any more>`
-3. Restore the last known good version or previous adapter: `<command>`
+3. Restore the last known good version or previous adapter, with its own jobs
+   and schedulers off until step 6: `<command>`
 4. Apply the data decision recorded below: `<command or "none">`
 5. Run the "Before consumers return" checks under Verification, including the
    check that the original trigger is gone. Do not continue until every one
    passes.
-6. Start the writers stopped in step 2 again and return consumers to the
-   restored route or adapter: `<command>`
+6. Start the writers of the restored version, never those of the failed one,
+   and return consumers to the restored route or adapter: `<command>`
 7. Run the "After consumers return" checks and record all results. If one
-   fails, run "Disable the restored route" above and tell the owner.
+   fails, run "Disable the restored route" above, stop the writers again and
+   tell the owner.
 
 Expected duration: `<minutes, and whether measured in a drill or estimated>`
 
