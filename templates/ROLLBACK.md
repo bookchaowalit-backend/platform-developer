@@ -55,8 +55,9 @@ database and applied migrations.
    background writers (jobs, queues, schedulers) off until step 6: `<command>`
 4. Apply the data decision recorded below: `<command or "none">`
 5. Run the "Before consumers return" checks under Verification, including the
-   check that the original trigger is gone. Do not continue until every one
-   passes.
+   check that the original trigger is gone, for requests and for background
+   jobs: run one of each job on test data first. Do not continue until every
+   one passes.
 6. Start the writers of the restored version, never those of the failed one,
    and return consumers to the restored route or adapter: `<command>`
 7. Run the "After consumers return" checks and record all results. If one
