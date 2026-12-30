@@ -67,7 +67,8 @@ is not needed: step 7 uses it when a check fails.
 5. Run the "Before consumers return" checks under Verification, including the
    check that the original trigger is gone. Do not continue until every one
    passes.
-6. Start the writers of the restored version, never those of the failed one,
+6. In every rollback, first stop the writers of the failed version and check
+   that they are idle: `<command>`. Then start those of the restored version
    and return consumers to the restored route or adapter: `<command>`
 7. Run the "After consumers return" checks and record all results. If one
    fails, run "Disable the restored route" above, stop the writers again and
