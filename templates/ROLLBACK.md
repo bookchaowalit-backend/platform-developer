@@ -40,12 +40,12 @@ unsafe.
 Give the exact command or console action for each step. For "remove route",
 step 2 also unregisters the route, step 3 stops the service, and steps 5 to 7
 are replaced by the "Route removed" checks; put affected consumers back on
-their previous configuration only after those checks pass. Preserve the
-database and applied migrations.
+their previous configuration only after those checks pass, then check that they
+work. Preserve the database and applied migrations.
 
 1. Stop further releases and announce the rollback: `<action>`. When the
    trigger is wrong or cross-workspace data, do step 2 first.
-2. Take the failed version out of use, in this order, and keep it so:
+2. Take the failed version out of use, all of it at once, and keep it so:
    - disable the route, so no consumer reaches the service: `<command>`
    - wait for requests already running to finish; for wrong or cross-workspace
      data, end them at once instead: `<command>`
@@ -56,8 +56,8 @@ database and applied migrations.
 4. Apply the data decision recorded below: `<command or "none">`
 5. Run the "Before consumers return" checks under Verification, including the
    check that the original trigger is gone, for requests and for background
-   jobs: run one of each job on test data first. Do not continue until every
-   one passes.
+   jobs: run one of each job on test data, away from live queues, stores and
+   outside services. Do not continue until every one passes.
 6. Start the writers of the restored version, never those of the failed one,
    and return consumers to the restored route or adapter: `<command>`
 7. Run the "After consumers return" checks and record all results. If one
