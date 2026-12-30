@@ -32,25 +32,27 @@ Start the rollback when any of these is true. Use measurable limits.
 Outcome: `<restore route | remove route>`. Choose "remove route" when there is
 no earlier version or adapter to return to, such as a failed reactivation.
 
-Before step 3 of "restore route", read "Data impact". Stop there, with the route off, and ask the
-data owner when the previous version does not run on the applied migrations, or
-the point of no return has passed: going back is then unsafe.
+Before step 3 of "restore route", read "Data impact". Stop there, with the
+route off, and ask the data owner when the previous version does not run on the
+applied migrations, or the point of no return has passed: going back is then
+unsafe.
 
 Give the exact command or console action for each step. For "remove route",
-step 2 also unregisters the route and puts affected consumers back on their
-previous configuration, step 3 stops the service, and steps 5 to 7 are replaced
-by the "Route removed" checks. Preserve the database and applied migrations.
+step 2 also unregisters the route, step 3 stops the service, and steps 5 to 7
+are replaced by the "Route removed" checks; put affected consumers back on
+their previous configuration only after those checks pass. Preserve the
+database and applied migrations.
 
 1. Stop further releases and announce the rollback: `<action>`. When the
    trigger is wrong or cross-workspace data, do step 2 first.
 2. Take the failed version out of use, in this order, and keep it so:
    - disable the route, so no consumer reaches the service: `<command>`
-   - stop every background writer (jobs, queues, schedulers): `<command>`
    - wait for requests already running to finish; for wrong or cross-workspace
      data, end them at once instead: `<command>`
+   - stop every background writer (jobs, queues, schedulers): `<command>`
    - check that nothing reads or writes any more: `<command and result>`
-3. Restore the last known good version or previous adapter, with its own jobs
-   and schedulers off until step 6: `<command>`
+3. Restore the last known good version or previous adapter, with all its
+   background writers (jobs, queues, schedulers) off until step 6: `<command>`
 4. Apply the data decision recorded below: `<command or "none">`
 5. Run the "Before consumers return" checks under Verification, including the
    check that the original trigger is gone. Do not continue until every one
